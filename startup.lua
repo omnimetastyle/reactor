@@ -1,83 +1,58 @@
 
--- NEXUS REACTOR STARTUP
-
-local peripheralName = "fissionReactorLogicAdapter"
-
-local requiredMethods = {
-    "getStatus",
-    "getTemperature",
-    "getDamagePercent",
-    "getCoolantFilledPercentage",
-    "getHeatedCoolantFilledPercentage",
-    "getWasteFilledPercentage",
-    "getFuelFilledPercentage",
-    "getBurnRate",
-    "getActualBurnRate",
-    "getMaxBurnRate",
-    "setBurnRate",
-    "activate",
-    "scram",
-    "isForceDisabled"
-}
+-- NEXUS REACTOR MULTISHELL STARTUP
 
 term.clear()
 term.setCursorPos(1, 1)
 
 print("================================")
 print("       NEXUS REACTOR")
-print("       SYSTEM STARTUP")
+print("       MULTISHELL STARTUP")
 print("================================")
-print("")
-print("[1/3] Recherche du reacteur...")
 
-local reactor = nil
-
-while not reactor do
-    local candidate = peripheral.find(peripheralName)
-
-    if candidate then
-        local valid = true
-
-        for _, method in ipairs(requiredMethods) do
-            if type(candidate[method]) ~= "function" then
-                print("[ERREUR] API incomplete : " .. method)
-                valid = false
-                break
-            end
-        end
-
-        if valid then
-            reactor = candidate
-        end
-    end
-
-    if not reactor then
-        sleep(2)
-    end
+if not multishell then
+    print("[ERREUR] Multishell indisponible.")
+    print("Un ordinateur compatible est necessaire.")
+    return
 end
 
-print("[OK] API Mekanism detectee.")
-print("[2/3] Verification du controleur...")
+print("[NEXUS] Verification des fichiers...")
 
 if not fs.exists("/nexus_reactor.lua") then
     print("[ERREUR] nexus_reactor.lua introuvable.")
     return
 end
 
-print("[OK] Fichier controleur trouve.")
-print("[3/3] Lancement...")
-sleep(1)
+print("[NEXUS] Recherche de l'API Mekanism...")
 
-local ok, err = pcall(function()
-    shell.run("/nexus_reactor.lua")
-end)
+local reactor = nil
 
-if not ok then
-    print("")
-    print("[ERREUR FATALE]")
-    print(tostring(err))
+while not reactor do
+    reactor = peripheral.find("fissionReactorLogicAdapter")
+
+    if not reactor then
+        print("[NEXUS] Reacteur non detecte. Nouvelle tentative...")
+        sleep(2)
+    end
 end
 
+print("[NEXUS] Reacteur detecte.")
+print("[NEXUS] Creation de l'onglet controleur...")
+
+local tab = multishell.launch({}, "/nexus_reactor.lua")
+
+if not tab then
+    print("[ERREUR] Impossible de lancer le controleur.")
+    return
+end
+
+multishell.setTitle(tab, "NEXUS REACTOR")
+
+print("[OK] Controleur lance dans un autre onglet.")
+print("[OK] Cet onglet est reserve aux commandes.")
 print("")
-print("[NEXUS] Le controleur est termine.")
-print("[NEXUS] Redemarrage de l'ordinateur pour relancer.")
+print("Commandes disponibles :")
+print("nexus_reactor.lua status")
+print("nexus_reactor.lua arm")
+print("nexus_reactor.lua lock")
+print("")
+print("[NEXUS] Terminal pret.")
