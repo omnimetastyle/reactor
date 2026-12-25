@@ -8,7 +8,7 @@ local CONFIG = {
     pollSeconds = 2,
     recoveryStableSeconds = 60,
 
-    minCoolant = 30,
+    minCoolant = 5,
     maxHeatedCoolant = 90,
     maxWaste = 90,
     scramTemperature = 1250,
