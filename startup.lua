@@ -1,7 +1,5 @@
 
 -- NEXUS REACTOR STARTUP
-print("[NEXUS] Demarrage...")
-print("[NEXUS] Attente de l'API Mekanism.")
 
 local peripheralName = "fissionReactorLogicAdapter"
 
@@ -22,6 +20,16 @@ local requiredMethods = {
     "isForceDisabled"
 }
 
+term.clear()
+term.setCursorPos(1, 1)
+
+print("================================")
+print("       NEXUS REACTOR")
+print("       SYSTEM STARTUP")
+print("================================")
+print("")
+print("[1/3] Recherche du reacteur...")
+
 local reactor = nil
 
 while not reactor do
@@ -32,7 +40,7 @@ while not reactor do
 
         for _, method in ipairs(requiredMethods) do
             if type(candidate[method]) ~= "function" then
-                print("[NEXUS] Methode absente : " .. method)
+                print("[ERREUR] API incomplete : " .. method)
                 valid = false
                 break
             end
@@ -48,15 +56,28 @@ while not reactor do
     end
 end
 
-print("[NEXUS] API Mekanism detectee.")
-print("[NEXUS] Lancement du controleur...")
+print("[OK] API Mekanism detectee.")
+print("[2/3] Verification du controleur...")
 
-local success, result = pcall(shell.run, "/nexus_reactor.lua")
-
-if not success then
-    print("[NEXUS] ERREUR : " .. tostring(result))
-elseif result == false then
-    print("[NEXUS] Le lancement du controleur a echoue.")
+if not fs.exists("/nexus_reactor.lua") then
+    print("[ERREUR] nexus_reactor.lua introuvable.")
+    return
 end
 
-print("[NEXUS] Le controleur s'est termine.")
+print("[OK] Fichier controleur trouve.")
+print("[3/3] Lancement...")
+sleep(1)
+
+local ok, err = pcall(function()
+    shell.run("/nexus_reactor.lua")
+end)
+
+if not ok then
+    print("")
+    print("[ERREUR FATALE]")
+    print(tostring(err))
+end
+
+print("")
+print("[NEXUS] Le controleur est termine.")
+print("[NEXUS] Redemarrage de l'ordinateur pour relancer.")
