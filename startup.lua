@@ -1,6 +1,7 @@
 
 -- NEXUS REACTOR STARTUP
--- Attend la disponibilite complete de l'API Mekanism.
+print("[NEXUS] Demarrage...")
+print("[NEXUS] Attente de l'API Mekanism.")
 
 local peripheralName = "fissionReactorLogicAdapter"
 
@@ -21,9 +22,6 @@ local requiredMethods = {
     "isForceDisabled"
 }
 
-print("[NEXUS] Demarrage...")
-print("[NEXUS] Attente de l'API Mekanism.")
-
 local reactor = nil
 
 while not reactor do
@@ -34,6 +32,7 @@ while not reactor do
 
         for _, method in ipairs(requiredMethods) do
             if type(candidate[method]) ~= "function" then
+                print("[NEXUS] Methode absente : " .. method)
                 valid = false
                 break
             end
@@ -50,10 +49,14 @@ while not reactor do
 end
 
 print("[NEXUS] API Mekanism detectee.")
-print("[NEXUS] Lancement du controleur.")
+print("[NEXUS] Lancement du controleur...")
 
-if multishell then
-    multishell.launch({}, "/nexus_reactor.lua")
-else
-    shell.run("/nexus_reactor.lua")
+local success, result = pcall(shell.run, "/nexus_reactor.lua")
+
+if not success then
+    print("[NEXUS] ERREUR : " .. tostring(result))
+elseif result == false then
+    print("[NEXUS] Le lancement du controleur a echoue.")
 end
+
+print("[NEXUS] Le controleur s'est termine.")
