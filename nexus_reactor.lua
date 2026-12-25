@@ -11,10 +11,10 @@ local CONFIG = {
     minCoolant = 30,
     maxHeatedCoolant = 90,
     maxWaste = 90,
-    scramTemperature = 1100,
+    scramTemperature = 1250,
     maxDamagePercent = 0.1,
 
-    restartTemperature = 850,
+    restartTemperature = 1160,
     restartMinCoolant = 50,
     restartMaxHeatedCoolant = 50,
     restartMaxWaste = 50,
